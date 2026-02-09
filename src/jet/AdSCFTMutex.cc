@@ -1,11 +1,10 @@
-#include "AdSCFTMutex.h"
-
+#include <vector>
+#include <string>
 #include <iostream>
 #include <memory>
-#include <string>
-#include <vector>
 
 #include "JetScapeTask.h"
+#include "AdSCFTMutex.h"
 
 using namespace std;
 using std::shared_ptr;

@@ -1,9 +1,8 @@
 /*******************************************************************************
  * Copyright (c) The JETSCAPE Collaboration, 2018
  *
- * Modular, task-based framework for simulating all aspects of heavy-ion
- *collisions
- *
+ * Modular, task-based framework for simulating all aspects of heavy-ion collisions
+ * 
  * For the list of contributors see AUTHORS.
  *
  * Report issues at https://github.com/JETSCAPE/JETSCAPE/issues
@@ -20,17 +19,13 @@
 namespace Jetscape {
 
 /**
- * @class JetScapeEventHeader
- * @brief Container for event-related information such as cross-section,
- * centrality, etc.
- */
-class JetScapeEventHeader {
- public:
-  /**
-   * @brief Default constructor
+     Container for a multitude of event-related information
+     such as xsec, centrality, ...
    */
-  JetScapeEventHeader(){};
+class JetScapeEventHeader {
 
+public:
+  JetScapeEventHeader(){};
   // ~JetScapeEventHeader(){};
   // JetScapeEventHeader(const JetScapeEventHeader &c); //copy constructor
 
@@ -40,61 +35,28 @@ class JetScapeEventHeader {
   /* void addPartonShower(shared_ptr<PartonShower> ps); */
   /* void deleteParton(int idx); */
 
-  // ============================ Initial Hard Process
-  // =================================
-
-  /**
-   * @brief Initial Hard Process: Get cross-section.
-   * @note In most cases, this value becomes more precise as more events are
-   * created. It is recommended to use the last event's value.
-   * @return Cross-section value
-   */
+  // ============================ Initial Hard Process =================================
+  /// Initial Hard Process: Get cross section
+  /// Note: In most cases, this value becomes more precise as more events are created.
+  /// It is recommended to use the last event's value
   double GetSigmaGen() { return SigmaGen; };
-
-  /**
-   * @brief Initial Hard Process: Set the generated cross-section
-   * @param d Cross-section value
-   */
+  /// Initial Hard Process: Set cross section
   void SetSigmaGen(double d) { SigmaGen = d; };
 
-  /**
-   * @brief Initial Hard Process: Get uncertainty on the cross-section
-   * @note Note: In most cases, this value becomes more smaller as more
-   * events are created. It is recommended to use the last event's value.
-   * @return Cross-section uncertainty value
-   */
+  /// Initial Hard Process: Get uncertainty on the cross section
+  /// Note: In most cases, this value becomes more smaller as more events are created.
+  /// It is recommended to use the last event's value
   double GetSigmaErr() { return SigmaErr; };
-
-  /**
-   * @brief Initial Hard Process: Set uncertainty on the cross-section
-   * @param d Cross-section uncertainty value
-   */
+  /// Initial Hard Process: Set uncertainty on the cross section
   void SetSigmaErr(double d) { SigmaErr = d; };
 
-  /**
-   * @brief Initial Hard Process: Get the pt-hat value
-   * @return pt-hat value
-   */
+    /// Initial Hard Process: pt-hat
   double GetPtHat() { return PtHat; };
-
-  /**
-   * @brief Set the pt-hat value
-   * @param d pt-hat value
-   */
   void SetPtHat(double d) { PtHat = d; };
 
-  /**
-   * @brief Initial Hard Process: Get additionally created weight (e.g.
-   * pythia.event().weight())
-   * @return Event weight
-   */
+  /// Initial Hard Process: Get additionally created weight (e.g. pythia.event().weight())
   double GetEventWeight() { return EventWeight; };
-
-  /**
-   * @brief Initial Hard Process: Set additionally created weight (e.g.
-   * pythia.event().weight())
-   * @param d Event weight
-   */
+  /// Initial Hard Process: Set additionally created weight (e.g. pythia.event().weight())
   void SetEventWeight(double d) { EventWeight = d; };
   /// Initial Hard Process: Get vertex X position
   double GetVertexX() { return vX; };
@@ -109,100 +71,56 @@ class JetScapeEventHeader {
   /// Initial Hard Process: Set vertex Z position
   void SetVertexZ(double d) { vZ = d; };
 
-  // ============================ Initial State
-  // =================================
-
-  /**
-   * @brief Initial State: Get number of participants
-   * @return Number of participants
-   */
+  // ============================ Initial State =================================
+  /// Initial State: Get number of participants
   double GetNpart() { return Npart; };
-
-  /**
-   * @brief Initial State: Set number of participants
-   * @param d Number of participants
-   */
+  /// Initial State: Set number of participants
   void SetNpart(double d) { Npart = d; };
 
-  /**
-   * @brief Initial State: Get the number of binary collisions
-   * @return Number of binary collisions
-   */
+  /// Initial State: Get number of binary collisions
   double GetNcoll() { return Ncoll; };
-
-  /**
-   * @brief Initial State: Set the number of binary collisions
-   * @param d Number of binary collisions
-   */
+  /// Initial State: Set number of binary collisions
   void SetNcoll(double d) { Ncoll = d; };
 
-  /**
-   * @brief Initial State: Get centrality of the event
-   * @return Event centrality
-   */
+  /// Initial State: Get centrality of the event
   double GetEventCentrality() { return EventCentrality; }
-
-  /**
-   * @brief Initial State: Set the event centrality
-   * @param d Event centrality
-   */
+  /// Initial State: Set centrality of the event
   void SetEventCentrality(double d) { EventCentrality = d; }
 
-  /**
-   * @brief  Initial State: Get the total entropy
-   * @return Total entropy
-   */
+  /// Initial State: Get total entropy
   double GetTotalEntropy() { return TotalEntropy; };
-
-  /**
-   * @brief Initial State: Set the total entropy
-   * @param d Total entropy
-   */
+  /// Initial State: Set total entropy
   void SetTotalEntropy(double d) { TotalEntropy = d; };
 
   // ============================ Hydro =================================
-
-  /**
-   * @brief Hydro: Get the event plane angle (2nd order)
-   * @return Event plane angle
-   */
+  /// Hydro: Get (2nd order) event plane angle
   double GetEventPlaneAngle() { return EventPlaneAngle; };
-
-  /**
-   * @brief Hydro: Set the event plane angle (2nd order)
-   * @param d Event plane angle
-   */
+  /// Hydro: Set (2nd order) event plane angle
   void SetEventPlaneAngle(double d) { EventPlaneAngle = d; };
 
- private:
-  // ============================ Initial Hard Process
-  // =================================
+private:
+  // ============================ Initial Hard Process =================================
+  double SigmaGen = -1;
+  double SigmaErr = -1;
+  double PtHat = -1;
+  double EventWeight = 1;
+  double vX = -999;
+  double vY = -999;
+  double vZ = -999;
 
-  double SigmaGen = -1;    ///< Cross-section value
-  double SigmaErr = -1;    ///< Cross-section uncertainty
-  double PtHat = -1;       ///< pt-hat value
-  double EventWeight = 1;  ///< Event weight
-  double vX = -999;        ///< Vertex X position
-  double vY = -999;        ///< Vertex Y position
-  double vZ = -999;        ///< Vertex Z position
-
-  // ============================ Initial State
-  // =================================
-
-  double Npart = -1;  ///< Number of participants (could be int, but, using
-                      ///< double to allow averaged values)
-  double Ncoll = -1;  ///< Number of binary collisions (could be int, but using
-                      ///< double to allow averaged values)
-  double TotalEntropy = -1;     ///< Total entropy
-  double EventCentrality = -1;  ///< Event centrality
+  // ============================ Initial State =================================
+  double Npart = -1; // could be int, but using double to allow averaged values
+  double Ncoll = -1; // could be int, but using double to allow averaged values
+  double TotalEntropy = -1;
+  double EventCentrality = -1;
 
   // ============================ Hydro =================================
+  double EventPlaneAngle = -999;
 
-  double EventPlaneAngle = -999;  ///< Event plane angle (2nd order)
-
-  // ============================ Other possible options
-  // ================================= IS: double Eccentricity; double
-  // ImpactParameter;
+  // ============================ Other possible options =================================
+  // IS:
+  // double Eccentricity;
+  // double ImpactParameter;
 
   // Hydro:
   // angles, eccentricities
@@ -233,6 +151,6 @@ class JetScapeEventHeader {
   // type (colorless/colored, reco, ...)
 };
 
-}  // end namespace Jetscape
+} // end namespace Jetscape
 
-#endif  // JETSCAPEEVENTHEADER_H
+#endif // JETSCAPEEVENTHEADER_H

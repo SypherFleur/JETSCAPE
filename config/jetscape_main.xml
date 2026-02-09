@@ -158,7 +158,6 @@
     <tStart> 0.6 </tStart> <!-- Start time of jet quenching, proper time, fm/c   -->
     <mutex>ON</mutex>
     <AddLiquefier> false </AddLiquefier>
-    <ModificationFactor> -1 </ModificationFactor> <!-- Modification factor for the energy loss, used in the Lbt module --> 
 
     <Matter>
       <name>Matter</name>
@@ -499,8 +498,6 @@
       <end_time>1000.0</end_time>
       <!-- 0 - run the full afterburner, 1 - only decay the resonances without even propagation -->
       <only_decays>0</only_decays>
-      <!-- time steps in the SMASH afterburner -->
-      <Delta_Time>0.05</Delta_Time>
     </SMASH>
   </Afterburner>
 </jetscape>

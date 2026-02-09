@@ -1,9 +1,8 @@
 /*******************************************************************************
  * Copyright (c) The JETSCAPE Collaboration, 2018
  *
- * Modular, task-based framework for simulating all aspects of heavy-ion
- *collisions
- *
+ * Modular, task-based framework for simulating all aspects of heavy-ion collisions
+ * 
  * For the list of contributors see AUTHORS.
  *
  * Report issues at https://github.com/JETSCAPE/JETSCAPE/issues
@@ -17,10 +16,10 @@
 #ifndef JETSCAPEMODULEBASE_H
 #define JETSCAPEMODULEBASE_H
 
-#include <map>
+#include <string>
 #include <memory>
 #include <random>
-#include <string>
+#include <map>
 
 #include "JetScapeTask.h"
 #include "JetScapeXML.h"
@@ -30,161 +29,84 @@ namespace Jetscape {
 
 class JetScapeWriter;
 
-/**
- * @class JetScapeModuleBase
- * @brief Base class for modules in the Jetscape framework.
- *
- * This class is the base
- * class for all modules in the Jetscape framework. It provides a common
- * interface for all modules, including initialization, execution, and clearing.
- * It also provides a common interface for reading XML files and generating
- * random numbers.
- *
- * Inherits from JetScapeTask and
- * sigslot::has_slots<sigslot::multi_threaded_local>.
- */
 class JetScapeModuleBase
     : public JetScapeTask,
       public sigslot::has_slots<sigslot::multi_threaded_local> {
- public:
-  /** @brief Default constructor for JetScapeModuleBase.
-   *
-   * Sets the XML file name to a default string value.
-   */
+
+public:
+  /** Default constructor to create a JetScapeModuleBase. It sets the XML file name to a default string value.
+  */
   JetScapeModuleBase();
 
-  /** @brief Constructor to create a JetScapeModuleBase with a name.
-   *
-   * @param m_name The name of the module.
-   */
+  /** This is a constructor to create a JetScapeModuleBase. It sets the XML file name to "m_name" to be used to read input parameters.
+  */
   JetScapeModuleBase(string m_name);
 
-  /** @breif Destructor for the JetScapeModuleBase.
+  /** This is a destructor for the JetScapeModuleBase.
    */
   virtual ~JetScapeModuleBase();
 
-  // virtual shared_ptr<JetScapeModuleBase> Clone() const {return nullptr;}
-
-  /**
-   * @brief Virtual function to initialize module.
-   *
-   * Checks if XML is loaded.
-   */
+  //virtual shared_ptr<JetScapeModuleBase> Clone() const {return nullptr;}
+  /** A virtual function for a default initialization of a JetScapeModuleBase. It also checks whether a XML file is loaded or not.
+  */
   virtual void Init();
 
-  /**
-   * @brief Virtual function to execute module.
-   *
-   * Can be overriden by derived classes.
+  /** A virtual function to define a default Exec() function for a JetScapeModuleBase. It can be overridden by different modules/tasks.
    */
   virtual void Exec(){};
 
-  /**
-   * @brief Virtual function to clear module.
-   *
-   * Can be overriden by derived classes.
+  /**  A virtual function to define a default Clear() function for a JetScapeModuleBase. It can be overridden by different modules/tasks.
    */
   virtual void Clear(){};
 
-  /**
-   * @brief Sets main XML file name.
-   *
-   * @param m_name The name of the main XML file.
+  /** This function sets the name of the XML file to be used to store output information for the modules/tasks of a JetScapeTask.
    */
   void SetXMLMainFileName(string m_name) { xml_main_file_name = m_name; }
 
-  /**
-   * @brief Gets main XML file name.
-   *
-   * @return xml_main_file_name The name of the main XML file.
+  /** This function returns the XML file name. This file contains the output data for the modules/tasks of a JetScapeTask.
    */
   string GetXMLMainFileName() { return xml_main_file_name; }
 
-  /**
-   * @brief Sets user XML file name.
-   *
-   * @param m_name The name of the user XML file.
+  /** This function sets the name of the XML file to be used to store output information for the modules/tasks of a JetScapeTask.
    */
   void SetXMLUserFileName(string m_name) { xml_user_file_name = m_name; }
 
-  /**
-   * @brief Gets user XML file name.
-   *
-   * @return xml_user_file_name The name of the user XML file.
+  /** This function returns the XML file name. This file contains the output data for the modules/tasks of a JetScapeTask.
    */
   string GetXMLUserFileName() { return xml_user_file_name; }
 
-  /**
-   * @brief Gets the current event number.
-   *
-   * @return current_event The current event number.
+  /** This function returns the current event number.
    */
   static int GetCurrentEvent() { return current_event; }
 
-  /**
-   * @brief Increments the current event number.
+  /** This function increases the current event number by one.
    */
   static void IncrementCurrentEvent() { current_event++; }
 
-  /**
-   * @brief Gets shared pointer to random number based on Mersenne-Twister
-   * algorithm.
+  /** This function returns a random number based on Mersenne-Twister algorithm.
    */
   shared_ptr<std::mt19937> GetMt19937Generator();
 
-  // Helper functions for XML parsing, wrapping functionality in JetScapeXML
-
-  /**
-   * @brief Retrieves an XML element from the configuration.
-   *
-   * @param path List of XML element names representing the path to the target
-   * element.
-   * @param isRequired If true, an error is raised if the element is missing.
-   * @return Pointer to the retrieved XMLElement, or nullptr if not found and
-   * isRequired is false.
+  /** Helper functions for XML parsing, wrapping functionality in JetScapeXML:
    */
   tinyxml2::XMLElement *GetXMLElement(std::initializer_list<const char *> path,
                                       bool isRequired = true) {
     return JetScapeXML::Instance()->GetElement(path, isRequired);
   }
-  /**
-   * @brief Retrieves the text content of an XML element.
-   *
-   * @param path List of XML element names representing the path to the target
-   * element.
-   * @param isRequired If true, an error is raised if the element is missing.
-   * @return The text content of the XML element as a std::string.
-   */
   std::string GetXMLElementText(std::initializer_list<const char *> path,
                                 bool isRequired = true) {
     return JetScapeXML::Instance()->GetElementText(path, isRequired);
   }
-  /**
-   * @brief Retrieves an integer value from an XML element.
-   *
-   * @param path List of XML element names representing the path to the target
-   * element.
-   * @param isRequired If true, an error is raised if the element is missing.
-   * @return The integer value of the XML element.
-   */
   int GetXMLElementInt(std::initializer_list<const char *> path,
                        bool isRequired = true) {
     return JetScapeXML::Instance()->GetElementInt(path, isRequired);
   }
-  /**
-   * @brief Retrieves a double value from an XML element.
-   *
-   * @param path List of XML element names representing the path to the target
-   * element.
-   * @param isRequired If true, an error is raised if the element is missing.
-   * @return The double value of the XML element.
-   */
   double GetXMLElementDouble(std::initializer_list<const char *> path,
                              bool isRequired = true) {
     return JetScapeXML::Instance()->GetElementDouble(path, isRequired);
   }
 
- private:
+private:
   std::string xml_main_file_name;
   std::string xml_user_file_name;
   static int current_event;
@@ -195,31 +117,28 @@ class JetScapeModuleBase
  * @class JetScapeModuleComponentFactory
  * @brief Factory for modules in the Jetscape framework.
  *
- * This class implements a static map (i.e. shared between all instances of
- * JetScapeModuleBase) consisting of a std::string of module names (i.e. name in
- * XML config) and a function that creates an instance of the module. This will
- * allow us to automatically add new modules to Jetscape without modifying the
- * framework classes.
+ * This class implements a static map (i.e. shared between all instances of JetScapeModuleBase)
+ * consisting of a std::string of module names (i.e. name in XML config) and a function that creates
+ * an instance of the module.
+ * This will allow us to automatically add new modules to Jetscape without modifying the framework classes.
  *
  * Based on: https://stackoverflow.com/a/582456 and
  * https://github.com/alisw/AliPhysics/blob/master/PWG/EMCAL/EMCALtasks/AliEmcalCorrectionComponent.h
  */
 
 /// Template function for creating a new module. Used to register the module.
-template <typename T>
-shared_ptr<JetScapeModuleBase> createT() {
+template <typename T> shared_ptr<JetScapeModuleBase> createT() {
   return std::make_shared<T>();
 }
 
 // Factory to create and keep track of new modules
 class JetScapeModuleFactory {
- public:
+public:
   virtual ~JetScapeModuleFactory() {}
 
   typedef std::map<std::string, shared_ptr<JetScapeModuleBase> (*)()> map_type;
 
-  /// Creates an instance of an object based on the name if the name is
-  /// registered in the map.
+  /// Creates an instance of an object based on the name if the name is registered in the map.
   static shared_ptr<JetScapeModuleBase> createInstance(std::string const &s) {
     map_type::iterator it = getMap()->find(s);
     if (it == getMap()->end()) {
@@ -228,18 +147,17 @@ class JetScapeModuleFactory {
     return it->second();
   }
 
- protected:
+protected:
   /// Creates and access the module map
   static map_type *getMap() {
-    // We never delete the map (until program termination) because we cannot
-    // guarantee correct destruction order
+    // We never delete the map (until program termination) because we cannot guarantee correct destruction order
     if (!moduleMap) {
       moduleMap = new map_type;
     }
     return moduleMap;
   }
 
- private:
+private:
   /// Contains the map to all of the modules
   static map_type *moduleMap;
 };
@@ -250,14 +168,13 @@ class JetScapeModuleFactory {
  */
 template <typename T>
 class RegisterJetScapeModule : public JetScapeModuleFactory {
- public:
-  /// Registers the name of the module to map to a function that can create the
-  /// module
+public:
+  /// Registers the name of the module to map to a function that can create the module
   RegisterJetScapeModule(std::string const &s) {
     getMap()->insert(std::make_pair(s, &createT<T>));
   }
 };
 
-}  // end namespace Jetscape
+} // end namespace Jetscape
 
 #endif

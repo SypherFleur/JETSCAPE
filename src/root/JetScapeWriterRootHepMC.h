@@ -1,8 +1,7 @@
 /*******************************************************************************
  * Copyright (c) The JETSCAPE Collaboration, 2018
  *
- * Modular, task-based framework for simulating all aspects of heavy-ion
- *collisions
+ * Modular, task-based framework for simulating all aspects of heavy-ion collisions
  *
  * For the list of contributors see AUTHORS.
  *
@@ -20,31 +19,29 @@
 #include <fstream>
 #include <string>
 
-#include "HepMC3/GenEvent.h"
-#include "HepMC3/Print.h"
-#include "HepMC3/ReaderAscii.h"
-#include "HepMC3/WriterRootTree.h"
 #include "JetScapeWriter.h"
 #include "PartonShower.h"
 
+#include "HepMC3/GenEvent.h"
+#include "HepMC3/ReaderAscii.h"
+#include "HepMC3/WriterRootTree.h"
+#include "HepMC3/Print.h"
+
 // using namespace HepMC;
 using HepMC3::GenEvent;
-using HepMC3::GenParticle;
-using HepMC3::GenParticlePtr;
 using HepMC3::GenVertex;
+using HepMC3::GenParticle;
 using HepMC3::GenVertexPtr;
+using HepMC3::GenParticlePtr;
 
 namespace Jetscape {
 
-class JetScapeWriterRootHepMC : public JetScapeWriter,
-                                public HepMC3::WriterRootTree {
- public:
-  JetScapeWriterRootHepMC() : HepMC3::WriterRootTree("") {
-    SetId("HepMC ROOT writer");
-  };
+class JetScapeWriterRootHepMC : public JetScapeWriter, public HepMC3::WriterRootTree {
+
+public:
+  JetScapeWriterRootHepMC() : HepMC3::WriterRootTree("") { SetId("HepMC ROOT writer"); };
   JetScapeWriterRootHepMC(string m_file_name_out)
-      : JetScapeWriter(m_file_name_out),
-        HepMC3::WriterRootTree(m_file_name_out) {
+      : JetScapeWriter(m_file_name_out), HepMC3::WriterRootTree(m_file_name_out) {
     SetId("HepMC ROOT writer");
   };
   virtual ~JetScapeWriterRootHepMC();
@@ -56,8 +53,8 @@ class JetScapeWriterRootHepMC : public JetScapeWriter,
   void Close() { close(); }
 
   // // NEVER use this!
-  // // Can work with only one writer, but with a second one it gets called
-  // twice void WriteTask(weak_ptr<JetScapeWriter> w);
+  // // Can work with only one writer, but with a second one it gets called twice
+  // void WriteTask(weak_ptr<JetScapeWriter> w);
 
   // overload write functions
   void WriteEvent();
@@ -68,54 +65,52 @@ class JetScapeWriterRootHepMC : public JetScapeWriter,
   void Write(weak_ptr<Hadron> h);
   void WriteHeaderToFile();
 
- private:
+private:
   HepMC3::GenEvent evt;
   vector<HepMC3::GenVertexPtr> vertices;
   HepMC3::GenVertexPtr hadronizationvertex;
 
-  /// WriteEvent needs to know whether it should overwrite final partons status
-  /// to 1
-  bool hashadrons = false;
+  /// WriteEvent needs to know whether it should overwrite final partons status to 1
+  bool hashadrons=false;
 
-  inline HepMC3::GenVertexPtr castVtxToHepMC(
-      const shared_ptr<Vertex> vtx) const {
+  inline HepMC3::GenVertexPtr
+  castVtxToHepMC(const shared_ptr<Vertex> vtx) const {
     double x = vtx->x_in().x();
     double y = vtx->x_in().y();
     double z = vtx->x_in().z();
     double t = vtx->x_in().t();
     HepMC3::FourVector vtxPosition(x, y, z, t);
-    // if ( t< 1e-6 ) t = 1e-6; // could do this. Exact 0 is bit quirky but
-    // works for hepmc
+    // if ( t< 1e-6 ) t = 1e-6; // could do this. Exact 0 is bit quirky but works for hepmc
     return make_shared<GenVertex>(vtxPosition);
   }
 
-  inline HepMC3::GenParticlePtr castPartonToHepMC(
-      const shared_ptr<Parton> pparticle) const {
+  inline HepMC3::GenParticlePtr
+  castPartonToHepMC(const shared_ptr<Parton> pparticle) const {
     return castPartonToHepMC(*pparticle);
   }
 
-  inline HepMC3::GenParticlePtr castPartonToHepMC(
-      const Parton &particle) const {
+  inline HepMC3::GenParticlePtr
+  castPartonToHepMC(const Parton &particle) const {
     HepMC3::FourVector pmom(particle.px(), particle.py(), particle.pz(),
                             particle.e());
     return make_shared<GenParticle>(pmom, particle.pid(), particle.pstat());
   }
 
-  inline HepMC3::GenParticlePtr castHadronToHepMC(
-      const shared_ptr<Hadron> pparticle) const {
+  inline HepMC3::GenParticlePtr
+  castHadronToHepMC(const shared_ptr<Hadron> pparticle) const {
     return castHadronToHepMC(*pparticle);
   }
 
-  inline HepMC3::GenParticlePtr castHadronToHepMC(
-      const Hadron &particle) const {
+  inline HepMC3::GenParticlePtr
+  castHadronToHepMC(const Hadron &particle) const {
     HepMC3::FourVector pmom(particle.px(), particle.py(), particle.pz(),
                             particle.e());
     return make_shared<GenParticle>(pmom, particle.pid(), particle.pstat());
   }
 
-  // int m_precision; //!< Output precision
+  //int m_precision; //!< Output precision
 };
 
-}  // end namespace Jetscape
+} // end namespace Jetscape
 
 #endif

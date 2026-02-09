@@ -1,9 +1,8 @@
 /*******************************************************************************
  * Copyright (c) The JETSCAPE Collaboration, 2018
  *
- * Modular, task-based framework for simulating all aspects of heavy-ion
- *collisions
- *
+ * Modular, task-based framework for simulating all aspects of heavy-ion collisions
+ * 
  * For the list of contributors see AUTHORS.
  *
  * Report issues at https://github.com/JETSCAPE/JETSCAPE/issues
@@ -21,37 +20,17 @@
 
 namespace Jetscape {
 
-/**
- * @class HadronizationModule
- * @brief Template class for hadronization modules in JETSCAPE.
- *
- * This class serves as a template for hadronization modules, allowing derived
- * classes to implement their specific hadronization models while supporting
- * dynamic cloning.
- *
- * @tparam Derived The specific hadronization model class that inherits from
- * this template.
- */
-template <typename Derived>
-class HadronizationModule : public Hadronization {
- public:
-  /// Inherit the constructor from the base class.
+template <typename Derived> class HadronizationModule : public Hadronization {
+
+public:
   using Hadronization::Hadronization;
 
-  /**
-   * @brief Creates a clone of the current hadronization module.
-   *
-   * This function dynamically allocates a new instance of the derived class
-   * using the copy constructor and returns a shared pointer to it.
-   *
-   * @return A shared pointer to the cloned hadronization module.
-   */
   virtual shared_ptr<Hadronization> Clone() const override {
     auto ret = make_shared<Derived>(static_cast<const Derived &>(*this));
     return ret;
   }
 };
 
-}  // end namespace Jetscape
+} // end namespace Jetscape
 
 #endif

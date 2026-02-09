@@ -1,9 +1,8 @@
 /*******************************************************************************
  * Copyright (c) The JETSCAPE Collaboration, 2018
  *
- * Modular, task-based framework for simulating all aspects of heavy-ion
- *collisions
- *
+ * Modular, task-based framework for simulating all aspects of heavy-ion collisions
+ * 
  * For the list of contributors see AUTHORS.
  *
  * Report issues at https://github.com/JETSCAPE/JETSCAPE/issues
@@ -14,72 +13,49 @@
  * See COPYING for details.
  ******************************************************************************/
 
-/**
- * @brief Base particle class in JETSCAPE, derived privately from FastJet
- * PseudoJet.
- *
- * Provides `JetScapeParticleBase` and derived classes (`Parton`, `Photon`,
- * `Hadron`).
- *
- * @class Jetscape::JetScapeParticleBase
- *
- * A `JetScapeParticleBase` derives privately from FastJet `PseudoJet` and
- * adds additional information:
- * - PID (from PDG) and rest mass (should eventually be coupled, keeping only
- * PID internally)
- * - A location (creation point) 4-vector
- * - A label and a status code
- * - Additional information (some of which should be moved to derived classes or
- * `UserInfo`)
- *
- * ### Design choice
- * Protected inheritance is used due to mismatches between conventions:
- * - Most of the theory community expects the 0-component to be time/energy.
- * - FastJet (and packages like ROOT) instead use the 4th component for
- * time/energy.
- *
- * Private inheritance allows inheriting safe methods (via `using` in C++11),
- * while protecting users from unsafe component access.
- * This is necessary to prevent unwanted use of constructors and getters that
- * assume FastJet’s indexing conventions.
- * If these were removed or adapted, we could use public inheritance and obtain
- * a proper "is-a" relationship.
- *
- * ### Usage
- * The base class can be used directly, but it is recommended to use derived
- * classes such as:
- * - `Parton`
- * - `Hadron`
- * - `Photon`
- * - (future) `Lepton`
- *
- * @warning
- * `PseudoJet` has no concept of rest mass. Its mass-related functions assume:
- * \f[
- * M^2 = E^2 - \vec{p}^2
- * \f]
- * For off-shell partons, the correct interpretation is:
- * \f[
- * M^2 = E^2 - \vec{p}^2 = M_0^2 + Q^2 = M_0^2 + t
- * \f]
- * This creates the risk that functions like `mass()` or `reset_PtYPhiM(...)`
- * will give misleading results. To protect against this, "mass"-related
- * functions in `PseudoJet` are intentionally not made available.
- *
- * ### Future considerations
- * - Making a Pythia8 installation mandatory: with guaranteed Pythia, rest mass
- *   lookup could use PDG data automatically.
- * - If ROOT were mandatory, `TLorentzVector` could replace the custom
- * `FourVector`.
- * - If HepMC were mandatory, `HepMC::FourVector` could replace the custom
- * `FourVector`.
- */
+/** Provides JetScapeParticleBase and derived classes Parton, Hadron
+
+    \class Jetscape::JetScapeParticleBase
+    * A JetScapeParticleBase derives PRIVARTELY from FastJet PseudoJet and has additional information:
+    *  - PID (from PDG) and rest mass (these should eventually be coupled and only PID kept track of internally)
+    *  - A location (creation point) 4-vector
+    *  - a label and a status 
+    *  - currently additional information that should be moved to derived classes or only used as UserInfo
+    * 
+    * The design choice of protected inheritance is due to a disconnect between available packages.
+    * The overwhelming majority of the theory community expects the 0 component to be time/energy, 
+    * whereas FastJet (and others, like ROOT) prefer t,e to be the fourth component.
+    * Private inheritance means we can inherit and make accessible safe methods (with C++11 using),
+    * while protecting users from unsafe (explicit component access) ones.
+    * Note that this is only necessary because otherwise it's impossible to disallow 
+    * constructors and getters that explicitly assume indices!
+    * IF we could get rid of those or change to the fastjet convention,
+    * we could derive publicly and get a true Is_A relationship. Alas.
+    * 
+    * You can in principle use the base class directly, but it's recommended to use the derived classes
+    * Parton and/or (todo) Hadron, Lepton, ...
+    * 
+    * \warning
+    * PseudoJet doesn't have a concept of rest mass, any mass related functions literally assume 
+    * \f$M^2 = E^2 - p*p.\f$
+    * Especially in the case of off-shell partons, the correct interpretation is 
+    * \f$"M^2" = E^2 - p^2 == M0^2 + Q^2 == M0^2 + t\f$
+    * Therefore, there is the dangerous possibility that functions like mass(), reset_PtYPhiM(...) can
+    * be used by unwitting users and display unexpected behavior. 
+    * For protection against this possibility, "mass"-related functions in PseudoJet are
+    * not made available
+    * 
+    * Future considerations: 
+    *   - We should consider
+    *     making a Pythia8 installation mandatory; with pythia guaranteed to be present,
+    *     the rest mass lookup could be automatically done using PDG data.
+    *   - If ROOT were a mandatory part, TLorentzVector would be a good replacement for the homebrewed FourVector
+    *   - If HepMc were a mandatory part, HepMc::FourVector would be a good replacement for the homebrewed FourVector
+    */
+
 #ifndef JETSCAPEPARTICLES_H
 #define JETSCAPEPARTICLES_H
 
-// clang-format tool is disabled for these includes because clang-format
-// will alphabetize them, but their included order matters
-// clang-format off
 #include <stdio.h>
 #include <math.h>
 #include "GTL/graph.h"
@@ -96,7 +72,6 @@
 #include <iostream>
 #include <sstream>
 #include <iomanip>
-// clang-format on
 
 using std::ostream;
 using std::weak_ptr;
@@ -105,31 +80,19 @@ namespace Jetscape {
 
 class PartonShower;
 
-/**
- * @class JetScapeParticleBase
- * @brief Base particle class in JETSCAPE, deriving from FastJet's PseudoJet.
- *
- * Adds physics-specific information to `fjcore::PseudoJet`, including:
- * - PDG ID and rest mass
- * - Status and label
- * - Production vertex (`x_in_`)
- * - An optional jet velocity vector (`jet_v_`)
- * - Control information for responsible modules (e.g. energy loss)
- *
- * Private inheritance is used to restrict unsafe direct access to
- * FastJet components (notably time vs. energy convention mismatches).
- *
- * @warning Mass-related functions from `PseudoJet` are deliberately
- * hidden to avoid misuse in off-shell contexts.
- */
+/**************************************************************************************************/
+//  BASE CLASS
+/*************************************************************************************************/
+
 class JetScapeParticleBase : protected fjcore::PseudoJet {
   friend class fjcore::PseudoJet;
+
   // unsafe
   // using fjcore::PseudoJet::PseudoJet;
   // using fjcore::PseudoJet::operator() (int i) const ;
   // inline double operator [] (int i) const { return (*this)(i); }; // this too
 
- public:
+public:
   // Disallow reset, it assumes different logic
   // using fjcore::PseudoJet::reset(double px, double py, double pz, double E);
   // using fjcore::PseudoJet::reset(const PseudoJet & psjet) {
@@ -166,56 +129,56 @@ class JetScapeParticleBase : protected fjcore::PseudoJet {
   // inline void reset_PtYPhiM(...);
   // void reset_momentum_PtYPhiM(double pt, double y, double phi, double m=0.0);
 
-  // void set_cached_rap_phi(double rap, double phi);
+  // // void set_cached_rap_phi(double rap, double phi);
 
   /// No implicit cast to PseudoJet is allowed, provide a conversion
   fjcore::PseudoJet GetPseudoJet() const { return PseudoJet(*this); }
 
   // import safe functions
-  using fjcore::PseudoJet::e;
-  using fjcore::PseudoJet::E;
   using fjcore::PseudoJet::px;
   using fjcore::PseudoJet::py;
   using fjcore::PseudoJet::pz;
+  using fjcore::PseudoJet::e;
+  using fjcore::PseudoJet::E;
 
-  using fjcore::PseudoJet::eta;
-  using fjcore::PseudoJet::kt2;
-  using fjcore::PseudoJet::perp;
-  using fjcore::PseudoJet::perp2;
   using fjcore::PseudoJet::phi;
-  using fjcore::PseudoJet::phi_02pi;
   using fjcore::PseudoJet::phi_std;
-  using fjcore::PseudoJet::pseudorapidity;
-  using fjcore::PseudoJet::pt;
-  using fjcore::PseudoJet::pt2;
+  using fjcore::PseudoJet::phi_02pi;
   using fjcore::PseudoJet::rap;
   using fjcore::PseudoJet::rapidity;
+  using fjcore::PseudoJet::pseudorapidity;
+  using fjcore::PseudoJet::eta;
+  using fjcore::PseudoJet::pt2;
+  using fjcore::PseudoJet::pt;
+  using fjcore::PseudoJet::perp2;
+  using fjcore::PseudoJet::perp;
+  using fjcore::PseudoJet::kt2;
 
+  using fjcore::PseudoJet::modp2;
+  using fjcore::PseudoJet::modp;
   using fjcore::PseudoJet::Et;
   using fjcore::PseudoJet::Et2;
-  using fjcore::PseudoJet::modp;
-  using fjcore::PseudoJet::modp2;
 
-  using fjcore::PseudoJet::beam_distance;
-  using fjcore::PseudoJet::delta_phi_to;
-  using fjcore::PseudoJet::delta_R;
   using fjcore::PseudoJet::kt_distance;
   using fjcore::PseudoJet::plain_distance;
   using fjcore::PseudoJet::squared_distance;
+  using fjcore::PseudoJet::delta_R;
+  using fjcore::PseudoJet::delta_phi_to;
+  using fjcore::PseudoJet::beam_distance;
 
   using fjcore::PseudoJet::operator*=;
   using fjcore::PseudoJet::operator/=;
   using fjcore::PseudoJet::operator+=;
   using fjcore::PseudoJet::operator-=;
 
-  using fjcore::PseudoJet::InexistentUserInfo;
-  using fjcore::PseudoJet::set_user_index;
   using fjcore::PseudoJet::user_index;
+  using fjcore::PseudoJet::set_user_index;
   using fjcore::PseudoJet::UserInfoBase;
+  using fjcore::PseudoJet::InexistentUserInfo;
 
-  using fjcore::PseudoJet::has_user_info;
-  using fjcore::PseudoJet::set_user_info;
   using fjcore::PseudoJet::user_info;
+  using fjcore::PseudoJet::set_user_info;
+  using fjcore::PseudoJet::has_user_info;
   using fjcore::PseudoJet::user_info_ptr;
   using fjcore::PseudoJet::user_info_shared_ptr;
 
@@ -238,110 +201,133 @@ class JetScapeParticleBase : protected fjcore::PseudoJet {
   // using fjcore::PseudoJet::structure_shared_ptr;
   // ... more
 
- public:
-  /// Default constructor
+public:
   JetScapeParticleBase() : PseudoJet(){};
-
-  /// Construct particle from label, ID, status, momentum and position
   JetScapeParticleBase(int label, int id, int stat, const FourVector &p,
                        const FourVector &x);
-  /// Construct from label, ID, status, kinematics and optional position
   JetScapeParticleBase(int label, int id, int stat, double pt, double eta,
                        double phi, double e, double *x = 0);
-  /// Construct with explicit rest mass
   JetScapeParticleBase(int label, int id, int stat, const FourVector &p,
                        const FourVector &x, double mass);
-  /// Copy constructor
   JetScapeParticleBase(const JetScapeParticleBase &srp);
 
-  /// Destructor
   virtual ~JetScapeParticleBase();
 
-  /// Reset internal state
   void clear();
 
-  // --- Setters ---
-  void set_label(int label);     ///< Set label (event record line)
-  void set_id(int id);           ///< Set PDG ID
-  void set_stat(int stat);       ///< Set status code
-  void set_x(double x[4]);       ///< Set production position
-  void init_jet_v();             ///< Initialize jet_v
-  void set_jet_v(double v[4]);   ///< Set jet velocity vector
-  void set_jet_v(FourVector j);  ///< Set jet velocity vector
+  // Setters
+  void set_label(int label);
+  void set_id(int id);
+  void set_stat(int stat);
+  void set_x(double x[4]);
 
-  /** Set responsible module (e.g. energy loss).
-   * @return false if already controlled. */
+  void init_jet_v();
+  void set_jet_v(double v[4]);
+  void set_jet_v(FourVector j);
+
+  /** Set a new responsible (Eloss) module
+     * @return false if we already had one */
   bool SetController(string controller = "") {
     bool wascontrolled = controlled_;
     controlled_ = true;
     controller_ = controller;
     return wascontrolled;
   };
-  /// Relinquish responsibility
+  /** Relinquish responsibility of an (Eloss) module */
   void UnsetController() {
     controller_ = "";
     controlled_ = false;
   };
 
-  // --- Getters ---
-  const int pid() const;      ///< Get PDG ID
-  const int pstat() const;    ///< Get status code
-  const int plabel() const;   ///< Get label
-  const double time() const;  ///< Get time component of position
-  std::vector<JetScapeParticleBase> parents();  ///< Retrieve parents
-  const FourVector p_in() const;                ///< Get incoming momentum
-  const FourVector &x_in() const;               ///< Get production position
-  const FourVector &jet_v() const;              ///< Get jet velocity vector
+  //  Getters
 
-  const double restmass();  ///< Get rest mass
-  const double p(int i);    ///< Get momentum component
+  const int pid() const;
+  const int pstat() const;
+  const int plabel() const;
+  // const double e();
+  // const double pt();
+  const double time() const;
+
+  std::vector<JetScapeParticleBase> parents();
+
+  const FourVector p_in() const;
+  const FourVector &x_in() const;
+  const FourVector &jet_v() const;
+
+  const double restmass();
+  const double p(int i);
   double pl();
   const double nu();
   const double t_max();
 
-  /// Assignment operators
   virtual JetScapeParticleBase &operator=(JetScapeParticleBase &c);
   virtual JetScapeParticleBase &operator=(const JetScapeParticleBase &c);
 
-  string GetController() const {
-    return controller_;
-  };  ///< Name of controlling module
-  bool GetControlled() const {
-    return controlled_;
-  };  ///< Whether controlled by module
+  /** Check id of responsible (Eloss) module */
+  string GetController() const { return controller_; };
+  /** Check whether we have a responsible (Eloss) module */
+  bool GetControlled() const { return controlled_; };
 
-  /// Static Pythia instance for PDG lookup
+  // give it a static pythia to look up particle properties
+  // Be a bit careful with it!
+  // Init is never called, and this object is not configured. All it can do is look up
+  // in its original Data table
   static Pythia8::Pythia InternalHelperPythia;
 
- protected:
-  void set_restmass(double mass_input);  ///< Set rest mass internally
+protected:
+  void set_restmass(
+      double
+          mass_input); ///< shouldn't be called from the outside, needs to be consistent with PID
 
-  int pid_;           ///< PDG ID
-  int pstat_;         ///< Status code
-  int plabel_;        ///< Label in event record
-  double mass_;       ///< Rest mass of particle
-  FourVector x_in_;   ///< Production vertex
-  FourVector jet_v_;  ///< Jet four vector, without gamma factor (so not really
-                      ///< a four vector)
-  bool controlled_ = false;  ///< Whether controlled by module
-  string controller_ = "";   ///< Name of controlling module
+  int pid_;    ///< particle id
+  int pstat_;  ///< status of particle
+  int plabel_; ///< the line number in the event record
+  double
+      mass_; ///< rest mass of the particle \todo Only maintain PID, look up mass from PDG
+
+  FourVector x_in_; ///< position of particle
+  FourVector
+      jet_v_; ///< jet four vector, without gamma factor (so not really a four vector)
+
+  // give it a static pythia to look up particle properties
+  // Be a bit careful with it!
+  // Init is never called, and this object is not configured. All it can do is look up
+  // in its original Data table
+  //static Pythia8::Pythia InternalHelperPythia;
+
+  /// check whether a module claimed responsibility of this particle
+  bool controlled_ = false;
+  string controller_ = "";
 };
 // END BASE CLASS
 
-/// Stream output operator
+// Declared outside the class
 ostream &operator<<(ostream &output, JetScapeParticleBase &p);
 
-/**
- * @class Parton
- * @brief Derived class for partons.
- *
- * Adds parton-specific properties such as:
- * - Formation times
- * - Color/anticolor
- * - Shower membership
- */
+/**************************************************************************************************/
+//  PARTON CLASS
+/*************************************************************************************************/
 class Parton : public JetScapeParticleBase {
- public:
+
+public:
+  virtual void set_mean_form_time();
+  virtual void set_form_time(double form_time);
+
+  virtual double form_time();
+  virtual const double mean_form_time();
+  virtual void reset_p(double px, double py, double pz);
+  virtual void set_color(unsigned int col); ///< sets the color of the parton
+  virtual void
+  set_anti_color(unsigned int acol); ///< sets anti-color of the parton
+  virtual void
+  set_max_color(unsigned int col); ///< sets the color of the parton
+  virtual void
+  set_min_color(unsigned int col); ///< sets the color of the parton
+  virtual void
+  set_min_anti_color(unsigned int acol); ///< sets anti-color of the parton
+  bool isPhoton(
+      int pid); // Checks to see if the particle is a photon, separate derived class for photons
+
   Parton(int label, int id, int stat, const FourVector &p, const FourVector &x);
   Parton(int label, int id, int stat, double pt, double eta, double phi,
          double e, double *x = 0);
@@ -350,64 +336,44 @@ class Parton : public JetScapeParticleBase {
   Parton &operator=(Parton &c);
   Parton &operator=(const Parton &c);
 
-  // --- Physics-specific ---
-  virtual void set_mean_form_time();             ///< Set mean formation time
-  virtual void set_form_time(double form_time);  ///< Set formation time
-  virtual double form_time();                    ///< Get formation time
-  virtual const double mean_form_time();         ///< Get mean formation time
-  virtual void reset_p(double px, double py,
-                       double pz);  ///< Reset spatial momentum
+  const double t();
+  void set_t(
+      double
+          t); ///< virtuality of particle, \WARNING: rescales the spatial component
+  unsigned int color();      ///< returns the color of the parton
+  unsigned int anti_color(); ///< returns the anti-color of the parton
+  unsigned int max_color();
+  unsigned int min_color();
+  unsigned int min_anti_color();
 
-  // --- Color ---
-  virtual void set_color(unsigned int col);        ///< Set color
-  virtual void set_anti_color(unsigned int acol);  ///< Set anti-color
-  virtual void set_max_color(unsigned int col);    ///< Set maximum color
-  virtual void set_min_color(unsigned int col);    ///< Set minimum color
-  virtual void set_min_anti_color(
-      unsigned int acol);         ///< Set minimum anti-color
-  unsigned int color();           ///< Get color
-  unsigned int anti_color();      ///< Get anticolor
-  unsigned int max_color();       ///< Get max color
-  unsigned int min_color();       ///< Get min color
-  unsigned int min_anti_color();  ///< Get min anticolor
+  const int edgeid() const;
+  void set_edgeid(const int id);
 
-  bool isPhoton(int pid);  ///< Check if particle is photon
+  void set_shower(const shared_ptr<PartonShower> pShower);
+  void set_shower(const weak_ptr<PartonShower> pShower);
+  const weak_ptr<PartonShower> shower() const;
 
-  const double t();      ///< Get virtuality
-  void set_t(double t);  ///< Set virtuality of particle (rescales the spatial
-                         ///< component)
-  const int edgeid() const;       ///< Position in shower graph
-  void set_edgeid(const int id);  ///< Set the edge id
+  std::vector<Parton> parents();
 
-  void set_shower(const shared_ptr<PartonShower> pShower);  ///< Set shower
-  void set_shower(const weak_ptr<PartonShower> pShower);  ///< Set shower (weak)
-  const weak_ptr<PartonShower> shower() const;            ///< Get shower
-  std::vector<Parton> parents();                          ///< Get parents
+protected:
+  double mean_form_time_;     ///< Mean formation time
+  double form_time_;          ///< event by event formation time
+  unsigned int Color_;        ///< Large Nc color of parton
+  unsigned int antiColor_;    ///< Large Nc anti-color of parton
+  unsigned int MaxColor_;     ///< the running maximum color
+  unsigned int MinColor_;     ///< color of the parent
+  unsigned int MinAntiColor_; ///< anti-color of the parent
 
- protected:
-  double mean_form_time_;      ///< Mean formation time
-  double form_time_;           ///< event by event formation time
-  unsigned int Color_;         ///< Large Nc color of parton
-  unsigned int antiColor_;     ///< Large Nc anti-color of parton
-  unsigned int MaxColor_;      ///< the running maximum color
-  unsigned int MinColor_;      ///< color of the parent
-  unsigned int MinAntiColor_;  ///< anti-color of the parent
+  weak_ptr<PartonShower> pShower_; ///< shower that this parton belongs to
+  int edgeid_;                     ///< Position in the shower graph
 
-  weak_ptr<PartonShower> pShower_;  ///< shower that this parton belongs to
-  int edgeid_;                      ///< Position in the shower graph
-
-  void initialize_form_time();      ///< Initialize formation time
-  void CheckAcceptability(int id);  ///< Check if parton ID is acceptable
+  // helpers
+  void initialize_form_time();
+  void CheckAcceptability(int id); ///< restrict to a few pids only.
 };
 
-/**
- * @class Hadron
- * @brief Derived class for hadrons.
- *
- * Adds hadron-specific attributes such as decay width.
- */
 class Hadron : public JetScapeParticleBase {
- public:
+public:
   Hadron(int label, int id, int stat, const FourVector &p, const FourVector &x);
   Hadron(int label, int id, int stat, double pt, double eta, double phi,
          double e, double *x = 0);
@@ -418,29 +384,24 @@ class Hadron : public JetScapeParticleBase {
   Hadron &operator=(Hadron &c);
   Hadron &operator=(const Hadron &c);
 
-  void set_decay_width(double width) { width_ = width; }  ///< Set decay width
-  double decay_width() { return (width_); }               ///< Get decay width
+  void set_decay_width(double width) { width_ = width; }
+
+  double decay_width() { return (width_); }
 
   /// Hadron may be used to handle electrons, gammas, ... as well
   /// In addition, not all generated ids may be in the database
   /// Currently, we add these manually. Could also reject outright.
   bool CheckOrForceHadron(const int id, const double mass = 0);
 
-  /// Check if hadron has no spatial position (all components zero)
+  /// Returns true when all x entries of the hadrons are (close to) 0
   bool has_no_position();
 
- protected:
-  double width_;  ///< Decay width
+protected:
+  double width_;
 };
 
-/**
- * @class Photon
- * @brief Derived class for photons.
- *
- * Specialization of Parton class.
- */
 class Photon : public Parton {
- public:
+public:
   Photon(int label, int id, int stat, const FourVector &p, const FourVector &x);
   Photon(int label, int id, int stat, double pt, double eta, double phi,
          double e, double *x = 0);
@@ -450,49 +411,46 @@ class Photon : public Parton {
   Photon &operator=(const Photon &ph);
 };
 
-/**
- * @class Qvector
- * @brief Flow Q-vector container.
- *
- * Stores multi-dimensional histograms of hadron distributions in
- * transverse momentum and rapidity, with configurable harmonic order.
- */
-class Qvector {
- public:
-  Qvector(double pt_min, double pt_max, int npt, double y_min, double y_max,
-          int ny, int norder, int pid, int rapidity_type);
+class Qvector{
 
-  void fill(double pt_in, double y_in, int col_in, double val);  ///< Fill bin
-  void fill_particle(const shared_ptr<Hadron> &hadron);  ///< Fill from hadron
+private:
 
-  int get_pdgcode() const { return pid_; }    ///< Get PDG code
-  int get_npt() const { return npt_; }        ///< Get number of pT bins
-  int get_ny() const { return ny_; }          ///< Get number of rapidity bins
-  int get_norder() const { return norder_; }  ///< Get harmonic order
-  int get_ncols() const { return ncols_; }    ///< Get number of columns
-  int get_total_num() { return total_num_; }  ///< Get total entries
-  double get_value(int i, int j, int k) const {
-    return hist_[i][j][k];
-  }  ///< Access bin content
+    double pt_min_, pt_max_, y_min_, y_max_;
+    int npt_, ny_, ncols_,norder_;
+    int pid_;
+    int rapidity_type_;
+    int total_num_;
+    double dpt_, dy_; 
+    std::vector<std::vector<std::vector<double>>> hist_;
+    std::string header_; 
+    std::vector<double> gridpT_;
+    std::vector<double> gridy_;  
 
-  double get_dpt() const { return dpt_; }             ///< Bin width in pT
-  double get_dy() const { return dy_; }               ///< Bin width in rapidity
-  double get_pt(int idx) const;                       ///< Center of pT bin
-  double get_y(int idx) const;                        ///< Center of y bin
-  void set_header(std::string a);                     ///< Set output header
-  std::string get_header() const { return header_; }  ///< Get output header
+public:
+    
+    Qvector(double pt_min, double pt_max, int npt, double y_min, double y_max, int ny, int norder, int pid, int rapidity_type);
+    
+    void fill(double pt_in, double y_in, int col_in, double val); 
+    
+    void fill_particle(const shared_ptr<Hadron>& hadron);
+    int get_pdgcode() const {return pid_;}
+    int get_npt() const {return npt_;}
+    int get_ny() const {return ny_;}
+    int get_norder() const {return norder_;}
+    int get_ncols() const {return ncols_;}
+    int get_total_num() {return total_num_;}
+    double get_value(int i,int j,int k) const {return hist_[i][j][k];}
 
- private:
-  double pt_min_, pt_max_, y_min_, y_max_;
-  int npt_, ny_, ncols_, norder_;
-  int pid_, rapidity_type_, total_num_;
-  double dpt_, dy_;
-  std::vector<std::vector<std::vector<double>>> hist_;
-  std::string header_;
-  std::vector<double> gridpT_;
-  std::vector<double> gridy_;
+    double get_dpt() const {return dpt_;}
+    double get_dy() const {return dy_;}
+    double get_pt(int idx) const;
+    double get_y(int idx) const;
+    void set_header(std::string a);
+    std::string get_header() const {return header_;}
+
 };
 
-};  // namespace Jetscape
 
-#endif  // JETSCAPEPARTICLES_H
+}; // namespace Jetscape
+
+#endif // JETSCAPEPARTICLES_H

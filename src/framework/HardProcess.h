@@ -1,9 +1,8 @@
 /*******************************************************************************
  * Copyright (c) The JETSCAPE Collaboration, 2018
  *
- * Modular, task-based framework for simulating all aspects of heavy-ion
- *collisions
- *
+ * Modular, task-based framework for simulating all aspects of heavy-ion collisions
+ * 
  * For the list of contributors see AUTHORS.
  *
  * Report issues at https://github.com/JETSCAPE/JETSCAPE/issues
@@ -17,155 +16,134 @@
 #ifndef HARDPROCESS_H
 #define HARDPROCESS_H
 
-#include <vector>
-
 #include "InitialState.h"
-#include "JetClass.h"
 #include "JetScapeModuleBase.h"
+#include "JetClass.h"
+#include <vector>
 
 namespace Jetscape {
 
 /**
- * @class HardProcess
- * @brief Interface for the hard scattering process in the JetScape framework.
- *
- * The HardProcess class defines the interface and base functionality
- * for simulating hard scattering events. It provides methods for
- * initialization, execution, clearing state, writing output, and handling event
- * metadata such as cross-sections and weights. Derived classes implement
- * specific physics modules such as Pythia-based event generators.
- */
-class HardProcess : public JetScapeModuleBase {
- public:
-  /**
-   * @brief Default constructor.
-   *
-   * Creates a HardProcess physics task and sets the task ID as "HardProcess".
+     @class 
+     Interface for the hard process. 
    */
+class HardProcess : public JetScapeModuleBase {
+
+public:
+  /** Default constructor to create a Hard Process Physics task. Sets the task ID as "HardProcess".
+  */
   HardProcess();
 
-  /**
-   * @brief Destructor.
-   *
-   * Cleans up parton and hadron lists, disconnects signals, and finalizes
-   * the task.
+  /** Destructor for the Hard Process Physics task.
    */
   virtual ~HardProcess();
 
-  /**
-   * @brief Initialize the HardProcess module.
-   *
-   * Reads input parameters from the XML file under the `<Hard>` tag, retrieves
-   * the InitialState module from JetScapeSignalManager, sets up printer
-   * options, and initializes attached sub-tasks.
-   */
+  /** It reads the input parameters relevant to the hard scattering from the XML file under the name tag <Hard>. Uses JetScapeSingnalManager Instance to retrieve the Initial State Physics information. Calls InitTask(); This explicit call can be used for actual initialization of modules such as @a PythiaGun if attached as a @a polymorphic class. It also initializes the tasks within the current module.
+    @sa Read about @a polymorphism in C++.
+  */
   virtual void Init();
 
-  /**
-   * @brief Execute the HardProcess module.
-   *
-   * Runs attached tasks recursively via JetScapeTask::ExecuteTasks().
+  /** Calls JetScapeTask::ExecuteTasks() for recursive execution of tasks attached to HardProcess module. It can be overridden by the attached module.
    */
   virtual void Exec();
 
-  /**
-   * @brief Clear the internal state.
-   *
-   * Erases all stored hard partons and hadrons from memory.
-   */
+  /** Erases the hard partons stored in the vector @a hp_list of the hard process module. It can be overridden by the attached module.
+  */
   virtual void Clear();
 
-  /**
-   * @brief Write hard process data to output.
-   *
-   * @param w Weak pointer to a JetScapeWriter module.
-   *
-   * Outputs hard parton list and related metadata to the writer.
-   */
+  /** It writes the output information obtained from the HardProcess Task into a file.
+      @param w is a pointer of type JetScapeWrite class.
+  */
   virtual void WriteTask(weak_ptr<JetScapeWriter> w);
 
-  /**
-   * @brief Collect header information for output.
-   *
-   * @param w Weak pointer to a JetScapeWriter module.
-   *
-   * Stores generated cross-sections, pt-hat, and event weights into
-   * the output header.
-   */
+  /** Collect header information for writer modules
+      @param w is a pointer of type JetScapeWrite class.
+  */
   virtual void CollectHeader(weak_ptr<JetScapeWriter> w);
 
-  /** @brief Pointer to the InitialState module. */
+  // connect the InitialState module with hard process
+  /** A pointer of type InitialState class. 
+   */
   std::shared_ptr<InitialState> ini;
 
-  /** @return Number of hard partons currently stored. */
+  /** 
+      @return The number of hard partons.
+   */
   int GetNHardPartons() { return hp_list.size(); }
 
-  /**
-   * @brief Get a pointer to a hard parton at a given index.
-   * @param i Index of the hard parton.
-   * @return Shared pointer to the Parton.
+  /** @return A pointer to the Parton class for ith hard parton.
+      @param i Index of a vector of the hard parton.
    */
   shared_ptr<Parton> GetPartonAt(int i) { return hp_list[i]; }
 
-  /**
-   * @brief Access the list of all hard partons.
-   * @return Reference to the vector of Parton shared pointers.
+  /** @return A vector of the Parton class. These parton classes correspond to the hard partons.
    */
   vector<shared_ptr<Parton>> &GetPartonList() { return hp_list; }
 
-  /**
-   * @brief Add a hard parton to the list.
-   * @param p Shared pointer to a Parton object.
+  /** It adds a parton class pointer p into an existing vector of hard Parton class, and increases the vector size by 1.
+      @param p Parton class pointer for a hard parton.
    */
   void AddParton(shared_ptr<Parton> p) { hp_list.push_back(p); }
 
-  /**
-   * @brief Retrieve the list of hard partons into an external vector.
-   * @param plist Output vector of Parton shared pointers.
+  // Slots ...
+  /** This function stores the vector of hard partons into a vector plist.
+      @param plist A output vector of Parton class.
    */
   void GetHardPartonList(vector<shared_ptr<Parton>> &plist) { plist = hp_list; }
 
-  /** @return Generated cross section (default = 1). */
+  /** Generated cross section.
+      To be overwritten by implementations that have such information.
+  */
   virtual double GetSigmaGen() { return 1; };
-
-  /** @return Cross section error (default = 0). */
+  /** Generated cross section error.
+      To be overwritten by implementations that have such information.
+  */
   virtual double GetSigmaErr() { return 0; };
 
-  /** @return Generated pt-hat (default = 0). */
+  /** Generated pt-hat
+      To be overwritten by implementations that have such information.
+  */
   virtual double GetPtHat() { return 0; };
 
-  /** @return Event weight (default = 1). */
+  /** Generated weight.
+      This is in addition to sigmaGen, e.g. coming from dynamic oversampling.
+      To be overwritten by implementations that have such information.
+  */
   virtual double GetEventWeight() { return 1; };
 
-  /**
-   * @brief Add a hadron to the list.
-   * @param h Shared pointer to a Hadron object.
+  /** It adds a Hadron class pointer h into an existing vector of Hadron class, and increases the vector size by 1.
+      @param h Hadron class pointer for a hadron.
    */
   void AddHadron(shared_ptr<Hadron> h) { hd_list.push_back(h); }
 
-  /**
-   * @brief Retrieve the hadron list into an external vector.
-   * @param hlist Output vector of Hadron shared pointers.
+  // Slots ...
+  /** This function stores the vector of hadrons into a vector hlist.
+      @param hlist an output vector of Hadron class.
    */
   void GetHadronList(vector<shared_ptr<Hadron>> &hlist) { hlist = hd_list; }
 
-  /** @return Reference to the internal list of Hadrons. */
+  /** @return A vector of the Hadron class.
+   */
   vector<shared_ptr<Hadron>> &GetHadronList() { return hd_list; }
 
-  /** @return Number of hadrons currently stored. */
+  /**
+      @return The number of hadrons.
+  */
   int GetNHadrons() { return hd_list.size(); }
 
-  /** @brief File name used for printing additional parton information. */
-  std::string printer;
-
- private:
-  /** @brief List of hard partons. */
+    std::string printer;
+    
+private:
+  // Think of always using unique_ptr for any vector in jetscape framework !???
+  // To be discussed ...
   vector<shared_ptr<Parton>> hp_list;
 
-  /** @brief List of hadrons generated by the hard process. */
+  // A vector of Hadrons generated by Pythia
   vector<shared_ptr<Hadron>> hd_list;
+    
+
 };
 
-}  // end namespace Jetscape
+} // end namespace Jetscape
 
 #endif

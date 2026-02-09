@@ -1,0 +1,43 @@
+<!-- 
+  Example XML configuration snippet for enabling Pythia event history output
+  
+  Add this to your jetscape_user.xml file under the <Hard> section
+-->
+
+<Hard>
+  <PythiaGun>
+    <name>PythiaGun</name>
+    
+    <!-- Standard PythiaGun parameters -->
+    <pTHatMin>1</pTHatMin>
+    <pTHatMax>100</pTHatMax>
+    <eCM>5020</eCM>
+    <FSR_on>1</FSR_on>
+    <softMomentumCutoff>1.0</softMomentumCutoff>
+    
+    <!-- 
+      NEW PARAMETER: Enable full Pythia event history output to HepMC
+      
+      Set to 1 to enable writing the complete Pythia event record
+      Set to 0 (or omit) to disable (default behavior)
+      
+      When enabled:
+      - Captures ALL particles from Pythia (typically 100-1000+ per event)
+      - Includes complete mother-daughter relationships
+      - Marks which particles were selected by JETSCAPE
+      - Writes to separate HepMC files: pythia_history_event_<N>.hepmc
+      
+      Note: Requires JETSCAPE built with USE_HEPMC=ON
+    -->
+    <write_pythia_history>1</write_pythia_history>
+    
+    <LinesToRead>
+      HardQCD:all = on
+      PartonLevel:ISR = on
+      PartonLevel:MPI = on
+      PartonLevel:FSR = on
+      HadronLevel:Decay = off
+      HadronLevel:all = off
+    </LinesToRead>
+  </PythiaGun>
+</Hard>

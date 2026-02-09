@@ -2,9 +2,10 @@
 
 <jetscape>
   
-  <nEvents> 2 </nEvents>
+  <nEvents> 1 </nEvents>
   
-  <JetScapeWriterAscii> on </JetScapeWriterAscii>
+   <JetScapeWriterAscii> on </JetScapeWriterAscii>
+  <JetScapeWriterHepMC> on </JetScapeWriterHepMC>
 
   <!-- Inital State Module  -->
   <!--IS>
@@ -14,8 +15,8 @@
   <!-- Hard Process -->
   <Hard>
     <PythiaGun>
-      <pTHatMin>50</pTHatMin>
-      <pTHatMax>70</pTHatMax>
+      <!--pTHatMin>50</pTHatMin>
+      <!-pTHatMax>70</pTHatMax-->
       <eCM>5020</eCM>
     </PythiaGun>
   </Hard>

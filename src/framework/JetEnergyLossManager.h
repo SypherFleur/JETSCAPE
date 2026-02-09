@@ -1,9 +1,8 @@
 /*******************************************************************************
  * Copyright (c) The JETSCAPE Collaboration, 2018
  *
- * Modular, task-based framework for simulating all aspects of heavy-ion
- *collisions
- *
+ * Modular, task-based framework for simulating all aspects of heavy-ion collisions
+ * 
  * For the list of contributors see AUTHORS.
  *
  * Report issues at https://github.com/JETSCAPE/JETSCAPE/issues
@@ -17,134 +16,76 @@
 #ifndef JETENERGYLOSSMANAGER_H
 #define JETENERGYLOSSMANAGER_H
 
-#include <vector>
-
-#include "JetClass.h"
 #include "JetScapeTask.h"
+#include "JetClass.h"
 #include "sigslot.h"
 
-namespace Jetscape {
+#include <vector>
 
-/**
- * @class JetEnergyLossManager
- * @brief Manager for jet energy loss tasks in the JETSCAPE framework.
- *
- * This class manages a collection of jet energy loss tasks, handling their
- * initialization, execution, clearing, and output writing. It also implements
- * the signal-slot philosophy to connect tasks such as `JetEnergyLoss` and
- * `HardProcess` with relevant functions for energy loss and parton list
- * retrieval.
- */
+namespace Jetscape {
+/** @class Jet energy loss manager.
+   */
 class JetEnergyLossManager
     : public JetScapeTask,
       public std::enable_shared_from_this<JetEnergyLossManager> {
- public:
-  /**
-   * @brief Default constructor.
-   *
-   * Creates a JetEnergyLossManager with task ID `"JLossManager"`.
-   * The flag `GetHardPartonListConnected` is set to `false`.
+
+public:
+  /** Default constructor to create a jet energy loss manager. Sets task ID as "JLossManager". Flag GetHardPartonListConnected is set to false.
    */
   JetEnergyLossManager();
 
-  /**
-   * @brief Destructor.
+  /** Destructor for the jet energy loss manager.
    */
   virtual ~JetEnergyLossManager();
 
-  /**
-   * @brief Initializes attached jet energy loss tasks.
-   *
-   * Sends a signal to connect a `JetEnergyLoss` object to the
-   * `GetHardPartonList()` function of the `HardProcess` class.
-   * Can be overridden by derived tasks.
-   *
-   * @sa JetScapeSignalManager
+  /** It initializes the tasks attached to the jet energy loss manager. It also sends a signal to connect the JetEnergyLoss object to the GetHardPartonList() function of the HardProcess class. It can be overridden by other tasks.
+      @sa JetScapeSignalManager to understand the implementation of signal slots philosophy. 
    */
   virtual void Init();
 
-  /**
-   * @brief Executes the jet energy loss tasks.
-   *
-   * Reads the hard parton list, calls `CreateSignalSlots()`, and executes the
-   * attached energy loss tasks. Supports parallel execution.
-   * Can be overridden by derived tasks.
-   */
+  /** It reads the Hard Patrons list and calls CreateSignalSlots() function. Then, it executes the energy loss tasks attached with the jet energy loss manager. This function also includes the parallel computing feature. It can be overridden by other tasks.
+  */
   virtual void Exec();
 
-  /**
-   * @brief Clears attached energy loss tasks.
-   *
-   * Erases all tasks attached to the manager.
-   * Can be overridden by derived tasks.
+  /** It erases the tasks attached with the energy loss manager. It can be overridden by other tasks.
    */
   virtual void Clear();
 
-  /**
-   * @brief Writes output from the jet energy loss tasks.
-   *
-   * Writes output information relevant to energy loss tasks/subtasks into
-   * the given writer.
-   *
-   * @param w Weak pointer to a JetScapeWriter instance.
-   * @sa JetScapeWriter
-   */
+  /** It writes the output information relevant to the jet energy loss tasks/subtasks into a file. It can be overridden by other tasks.
+      @param w A pointer of type JetScapeWriter class.
+      @sa JetScapeWriter class for further information. 
+  */
   virtual void WriteTask(weak_ptr<JetScapeWriter> w);
 
-  /**
-   * @brief Get the number of registered signals.
-   * @return Number of signals.
-   */
   int GetNumSignals();
 
-  /**
-   * @brief Create and connect signal slots.
-   *
-   * Ensures that tasks are connected via signals to:
-   * - `UpdateEnergyDeposit()`
-   * - `GetEnergyDensity()`
-   * - `GetHydroCell()` (from the FluidDynamics class)
-   * - `DoEnergyLoss()` (from the JetEnergyLoss class)
-   *
-   * If not connected, sends the required signals.
-   * Can be extended or overridden by derived tasks.
-   *
-   * @sa JetScapeSignalManager
+  /** Uses philosophy of signal slots. Checks whether the attached task is connected via signal slots to the functions UpdateEnergyDeposit(), GetEnergyDensity(), GetHydroCell() (defined in FluidDynamics class), and DoEnergyLoss() (defined in JetEnergyLoss class). If not, then, it sends a signal to these functions.
+      @sa JetScapeSignalManager to understand the implementation of signal slots philosophy.
    */
   void CreateSignalSlots();
 
-  /**
-   * @brief Signal to connect JetEnergyLossManager to HardProcess.
-   *
-   * This signal connects the JetEnergyLossManager to the
-   * `GetHardPartonList()` function of the `HardProcess` class.
+  /** A signal to connect the JetEnergyLossManager to the function GetHardPartonList() of the class HardProcess. 
    */
   sigslot::signal1<vector<shared_ptr<Parton>> &> GetHardPartonList;
 
-  /**
-   * @brief Set the connection status of GetHardPartonList.
-   * @param m_GetHardPartonListConnected `true` if the signal was sent to
-   *        `HardProcess::GetHardPartonList()`.
+  /** Use the flag m_GetHardPartonListConnected as true, if JetEnergyLossManager had sent a signal to function GetHardPartonList() of the class HardProcess.
+      @param m_GetHardPartonListConnected A boolean flag.
    */
   void SetGetHardPartonListConnected(bool m_GetHardPartonListConnected) {
     GetHardPartonListConnected = m_GetHardPartonListConnected;
   }
 
-  /**
-   * @brief Get the connection status of GetHardPartonList.
-   * @return `true` if the signal was sent to
-   * `HardProcess::GetHardPartonList()`.
+  /** @return GetHardPartonListConnected A boolean flag. Its status indicates whether JetEnergyLossManager had sent a signal to the function GetHardPartonList() of the class HardProcess. 
    */
   const bool GetGetHardPartonListConnected() {
     return GetHardPartonListConnected;
   }
 
- private:
-  bool GetHardPartonListConnected;  ///< Flag indicating if GetHardPartonList is
-                                    ///< connected.
-  vector<shared_ptr<Parton>> hp;    ///< Hard parton list managed by this class.
+private:
+  bool GetHardPartonListConnected;
+  vector<shared_ptr<Parton>> hp;
 };
 
-}  // end namespace Jetscape
+} // end namespace Jetscape
 
 #endif
